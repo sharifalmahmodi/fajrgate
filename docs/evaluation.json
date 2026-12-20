@@ -1,0 +1,776 @@
+{
+ "rows": 94579,
+ "stations": [
+  "DAAG",
+  "DTTA",
+  "GMMN",
+  "HEAX",
+  "HECA",
+  "HELX",
+  "HSSS",
+  "OBBI",
+  "OEAH",
+  "OEDF",
+  "OEGN",
+  "OEJN",
+  "OEMA",
+  "OERK",
+  "OJAI",
+  "OJAM",
+  "OLBA",
+  "OMAA",
+  "OMDB",
+  "OMRK",
+  "OMSJ",
+  "OOMS",
+  "OOSA",
+  "ORBI",
+  "ORER",
+  "OSDI",
+  "OTHH"
+ ],
+ "base_rates": {
+  "dust": 0.0606,
+  "fog": 0.0911,
+  "rain": 0.034
+ },
+ "events": {
+  "dust": 5730,
+  "fog": 8618,
+  "rain": 3220
+ },
+ "severe_events": {
+  "dust_sev": 932,
+  "fog_sev": 2484
+ },
+ "loso": {
+  "dust": {
+   "gbm_auc": 0.8169,
+   "gbm_ap": 0.3021,
+   "gbm_brier": 0.0488,
+   "gbm_ece": 0.0068,
+   "logistic_auc": 0.8309,
+   "logistic_ap": 0.3201,
+   "median_station_auc": 0.8317,
+   "per_station": {
+    "DAAG": {
+     "events": 21,
+     "days": 3608,
+     "gbm_auc": 0.9189,
+     "gbm_ap": 0.1591
+    },
+    "HEAX": {
+     "events": 41,
+     "days": 2688,
+     "gbm_auc": 0.9037,
+     "gbm_ap": 0.1985
+    },
+    "HSSS": {
+     "events": 301,
+     "days": 1856,
+     "gbm_auc": 0.7892,
+     "gbm_ap": 0.4367
+    },
+    "OEDF": {
+     "events": 330,
+     "days": 3622,
+     "gbm_auc": 0.8413,
+     "gbm_ap": 0.3693
+    },
+    "OEMA": {
+     "events": 210,
+     "days": 3621,
+     "gbm_auc": 0.7548,
+     "gbm_ap": 0.2188
+    },
+    "OJAM": {
+     "events": 482,
+     "days": 3621,
+     "gbm_auc": 0.7773,
+     "gbm_ap": 0.3852
+    },
+    "OMDB": {
+     "events": 220,
+     "days": 3622,
+     "gbm_auc": 0.7644,
+     "gbm_ap": 0.2333
+    },
+    "OOMS": {
+     "events": 45,
+     "days": 3568,
+     "gbm_auc": 0.7263,
+     "gbm_ap": 0.1019
+    },
+    "ORER": {
+     "events": 204,
+     "days": 3531,
+     "gbm_auc": 0.8508,
+     "gbm_ap": 0.3088
+    },
+    "HECA": {
+     "events": 220,
+     "days": 3620,
+     "gbm_auc": 0.8636,
+     "gbm_ap": 0.3818
+    },
+    "OBBI": {
+     "events": 190,
+     "days": 3622,
+     "gbm_auc": 0.8208,
+     "gbm_ap": 0.243
+    },
+    "OEGN": {
+     "events": 320,
+     "days": 3621,
+     "gbm_auc": 0.741,
+     "gbm_ap": 0.3346
+    },
+    "OERK": {
+     "events": 476,
+     "days": 3622,
+     "gbm_auc": 0.8482,
+     "gbm_ap": 0.4945
+    },
+    "OLBA": {
+     "events": 30,
+     "days": 3577,
+     "gbm_auc": 0.8463,
+     "gbm_ap": 0.0777
+    },
+    "OMRK": {
+     "events": 148,
+     "days": 3620,
+     "gbm_auc": 0.8263,
+     "gbm_ap": 0.2372
+    },
+    "OOSA": {
+     "events": 20,
+     "days": 3581,
+     "gbm_auc": 0.8601,
+     "gbm_ap": 0.1478
+    },
+    "OSDI": {
+     "events": 47,
+     "days": 3471,
+     "gbm_auc": 0.8495,
+     "gbm_ap": 0.1247
+    },
+    "HELX": {
+     "events": 91,
+     "days": 3594,
+     "gbm_auc": 0.9141,
+     "gbm_ap": 0.4316
+    },
+    "OEAH": {
+     "events": 651,
+     "days": 3621,
+     "gbm_auc": 0.8605,
+     "gbm_ap": 0.6115
+    },
+    "OEJN": {
+     "events": 147,
+     "days": 3621,
+     "gbm_auc": 0.7413,
+     "gbm_ap": 0.2207
+    },
+    "OJAI": {
+     "events": 475,
+     "days": 3617,
+     "gbm_auc": 0.833,
+     "gbm_ap": 0.48
+    },
+    "OMAA": {
+     "events": 307,
+     "days": 3622,
+     "gbm_auc": 0.8317,
+     "gbm_ap": 0.3364
+    },
+    "OMSJ": {
+     "events": 169,
+     "days": 3622,
+     "gbm_auc": 0.8091,
+     "gbm_ap": 0.196
+    },
+    "ORBI": {
+     "events": 443,
+     "days": 3596,
+     "gbm_auc": 0.7367,
+     "gbm_ap": 0.3138
+    },
+    "OTHH": {
+     "events": 127,
+     "days": 3580,
+     "gbm_auc": 0.7822,
+     "gbm_ap": 0.1895
+    }
+   }
+  },
+  "fog": {
+   "gbm_auc": 0.9097,
+   "gbm_ap": 0.5857,
+   "gbm_brier": 0.0539,
+   "gbm_ece": 0.0085,
+   "logistic_auc": 0.9049,
+   "logistic_ap": 0.5719,
+   "median_station_auc": 0.9206,
+   "per_station": {
+    "DAAG": {
+     "events": 656,
+     "days": 3608,
+     "gbm_auc": 0.7934,
+     "gbm_ap": 0.5223
+    },
+    "HEAX": {
+     "events": 258,
+     "days": 2688,
+     "gbm_auc": 0.8761,
+     "gbm_ap": 0.5279
+    },
+    "OEDF": {
+     "events": 364,
+     "days": 3622,
+     "gbm_auc": 0.9206,
+     "gbm_ap": 0.5936
+    },
+    "OJAM": {
+     "events": 661,
+     "days": 3621,
+     "gbm_auc": 0.9017,
+     "gbm_ap": 0.6527
+    },
+    "OMDB": {
+     "events": 88,
+     "days": 3622,
+     "gbm_auc": 0.9435,
+     "gbm_ap": 0.4199
+    },
+    "OOMS": {
+     "events": 124,
+     "days": 3568,
+     "gbm_auc": 0.7708,
+     "gbm_ap": 0.2686
+    },
+    "ORER": {
+     "events": 363,
+     "days": 3531,
+     "gbm_auc": 0.9513,
+     "gbm_ap": 0.6599
+    },
+    "DTTA": {
+     "events": 120,
+     "days": 3613,
+     "gbm_auc": 0.9318,
+     "gbm_ap": 0.4712
+    },
+    "HECA": {
+     "events": 830,
+     "days": 3620,
+     "gbm_auc": 0.8087,
+     "gbm_ap": 0.6112
+    },
+    "OBBI": {
+     "events": 118,
+     "days": 3622,
+     "gbm_auc": 0.9404,
+     "gbm_ap": 0.497
+    },
+    "OEGN": {
+     "events": 30,
+     "days": 3621,
+     "gbm_auc": 0.7249,
+     "gbm_ap": 0.0494
+    },
+    "OERK": {
+     "events": 94,
+     "days": 3622,
+     "gbm_auc": 0.9785,
+     "gbm_ap": 0.5934
+    },
+    "OLBA": {
+     "events": 101,
+     "days": 3577,
+     "gbm_auc": 0.6727,
+     "gbm_ap": 0.1311
+    },
+    "OMRK": {
+     "events": 410,
+     "days": 3620,
+     "gbm_auc": 0.8134,
+     "gbm_ap": 0.454
+    },
+    "OOSA": {
+     "events": 470,
+     "days": 3581,
+     "gbm_auc": 0.9561,
+     "gbm_ap": 0.7456
+    },
+    "OSDI": {
+     "events": 442,
+     "days": 3471,
+     "gbm_auc": 0.9185,
+     "gbm_ap": 0.6698
+    },
+    "GMMN": {
+     "events": 1254,
+     "days": 3622,
+     "gbm_auc": 0.7934,
+     "gbm_ap": 0.6872
+    },
+    "OEAH": {
+     "events": 238,
+     "days": 3621,
+     "gbm_auc": 0.9429,
+     "gbm_ap": 0.6011
+    },
+    "OJAI": {
+     "events": 975,
+     "days": 3617,
+     "gbm_auc": 0.8984,
+     "gbm_ap": 0.7674
+    },
+    "OMAA": {
+     "events": 216,
+     "days": 3622,
+     "gbm_auc": 0.9413,
+     "gbm_ap": 0.621
+    },
+    "OMSJ": {
+     "events": 262,
+     "days": 3622,
+     "gbm_auc": 0.9394,
+     "gbm_ap": 0.6474
+    },
+    "ORBI": {
+     "events": 396,
+     "days": 3596,
+     "gbm_auc": 0.9434,
+     "gbm_ap": 0.7407
+    },
+    "OTHH": {
+     "events": 106,
+     "days": 3580,
+     "gbm_auc": 0.9269,
+     "gbm_ap": 0.4824
+    }
+   }
+  },
+  "rain": {
+   "gbm_auc": 0.9534,
+   "gbm_ap": 0.532,
+   "gbm_brier": 0.0219,
+   "gbm_ece": 0.0044,
+   "logistic_auc": 0.9482,
+   "logistic_ap": 0.5162,
+   "median_station_auc": 0.9429,
+   "per_station": {
+    "DAAG": {
+     "events": 239,
+     "days": 3608,
+     "gbm_auc": 0.9378,
+     "gbm_ap": 0.4689
+    },
+    "HSSS": {
+     "events": 26,
+     "days": 1856,
+     "gbm_auc": 0.7877,
+     "gbm_ap": 0.0451
+    },
+    "OEDF": {
+     "events": 51,
+     "days": 3622,
+     "gbm_auc": 0.9781,
+     "gbm_ap": 0.4252
+    },
+    "OEMA": {
+     "events": 55,
+     "days": 3621,
+     "gbm_auc": 0.9088,
+     "gbm_ap": 0.3868
+    },
+    "OJAM": {
+     "events": 459,
+     "days": 3621,
+     "gbm_auc": 0.9652,
+     "gbm_ap": 0.8418
+    },
+    "OMDB": {
+     "events": 46,
+     "days": 3622,
+     "gbm_auc": 0.9453,
+     "gbm_ap": 0.4912
+    },
+    "ORER": {
+     "events": 180,
+     "days": 3531,
+     "gbm_auc": 0.9526,
+     "gbm_ap": 0.4973
+    },
+    "DTTA": {
+     "events": 87,
+     "days": 3613,
+     "gbm_auc": 0.8961,
+     "gbm_ap": 0.1965
+    },
+    "HECA": {
+     "events": 42,
+     "days": 3620,
+     "gbm_auc": 0.9449,
+     "gbm_ap": 0.2708
+    },
+    "OBBI": {
+     "events": 49,
+     "days": 3622,
+     "gbm_auc": 0.9631,
+     "gbm_ap": 0.4039
+    },
+    "OEGN": {
+     "events": 95,
+     "days": 3621,
+     "gbm_auc": 0.8396,
+     "gbm_ap": 0.2258
+    },
+    "OERK": {
+     "events": 81,
+     "days": 3622,
+     "gbm_auc": 0.9544,
+     "gbm_ap": 0.4793
+    },
+    "OLBA": {
+     "events": 195,
+     "days": 3577,
+     "gbm_auc": 0.9392,
+     "gbm_ap": 0.42
+    },
+    "OMRK": {
+     "events": 51,
+     "days": 3620,
+     "gbm_auc": 0.959,
+     "gbm_ap": 0.594
+    },
+    "OOSA": {
+     "events": 561,
+     "days": 3581,
+     "gbm_auc": 0.8948,
+     "gbm_ap": 0.5607
+    },
+    "OSDI": {
+     "events": 66,
+     "days": 3471,
+     "gbm_auc": 0.9419,
+     "gbm_ap": 0.3175
+    },
+    "GMMN": {
+     "events": 301,
+     "days": 3622,
+     "gbm_auc": 0.9407,
+     "gbm_ap": 0.6044
+    },
+    "OEAH": {
+     "events": 65,
+     "days": 3621,
+     "gbm_auc": 0.939,
+     "gbm_ap": 0.4587
+    },
+    "OJAI": {
+     "events": 306,
+     "days": 3617,
+     "gbm_auc": 0.9663,
+     "gbm_ap": 0.7874
+    },
+    "OMAA": {
+     "events": 44,
+     "days": 3622,
+     "gbm_auc": 0.9522,
+     "gbm_ap": 0.5557
+    },
+    "OMSJ": {
+     "events": 30,
+     "days": 3622,
+     "gbm_auc": 0.9429,
+     "gbm_ap": 0.4956
+    },
+    "ORBI": {
+     "events": 120,
+     "days": 3596,
+     "gbm_auc": 0.9429,
+     "gbm_ap": 0.6128
+    },
+    "OTHH": {
+     "events": 24,
+     "days": 3580,
+     "gbm_auc": 0.9775,
+     "gbm_ap": 0.2987
+    }
+   }
+  }
+ },
+ "baselines_loso_rows": {
+  "dust": {
+   "climatology_ap": 0.0606,
+   "persistence_auc": 0.643,
+   "persistence_ap": 0.1553
+  },
+  "fog": {
+   "climatology_ap": 0.0911,
+   "persistence_auc": 0.7292,
+   "persistence_ap": 0.3724
+  },
+  "rain": {
+   "climatology_ap": 0.034,
+   "persistence_auc": 0.6761,
+   "persistence_ap": 0.2003
+  }
+ },
+ "adapted_algorithm": {
+  "fixed_threshold_flux_auc": 0.7395,
+  "fixed_threshold_flux_ap": 0.1717,
+  "adapted_flux_auc": 0.7498,
+  "adapted_flux_ap": 0.1884,
+  "note": "u0/beta grid-fitted per fold on training stations only"
+ },
+ "policy_backtest": {
+  "tolerance_missed_dust": 0.2,
+  "kappa_calibrated_on_a": 4.5,
+  "kappa_calibrated_on_b": 6.0,
+  "delta_calibrated_on_a": 0.18,
+  "delta_calibrated_on_b": 0.2,
+  "eval_on_b": {
+   "school": {
+    "cost_per_1000_days": {
+     "mafraq": 1172.3,
+     "mafraq_additive_delta": 1392.2,
+     "mafraq_no_safety": 907.0,
+     "argmax_cause": 954.3,
+     "single_threshold": 1074.0,
+     "always_normal": 1242.9,
+     "oracle": 239.8
+    },
+    "mafraq_action_share": {
+     "normal": 0.5615,
+     "remote_day": 0.2599,
+     "delay_2h": 0.1786
+    },
+    "single_threshold_action_share": {
+     "normal": 0.8367,
+     "remote_day": 0.1633
+    }
+   },
+   "road": {
+    "cost_per_1000_days": {
+     "mafraq": 1175.3,
+     "mafraq_additive_delta": 1486.7,
+     "mafraq_no_safety": 956.5,
+     "argmax_cause": 1042.7,
+     "single_threshold": 1025.4,
+     "always_normal": 1495.6,
+     "oracle": 167.3
+    },
+    "mafraq_action_share": {
+     "normal": 0.494,
+     "slow_convoy": 0.356,
+     "hold_travel": 0.15
+    },
+    "single_threshold_action_share": {
+     "normal": 0.8367,
+     "hold_travel": 0.1633
+    }
+   },
+   "outdoor_work": {
+    "cost_per_1000_days": {
+     "mafraq": 1063.7,
+     "mafraq_additive_delta": 1315.4,
+     "mafraq_no_safety": 767.1,
+     "argmax_cause": 851.2,
+     "single_threshold": 1021.8,
+     "always_normal": 915.6,
+     "oracle": 287.2
+    },
+    "mafraq_action_share": {
+     "respirators": 0.5636,
+     "normal": 0.355,
+     "stop_outdoor": 0.0814
+    },
+    "single_threshold_action_share": {
+     "normal": 0.8367,
+     "stop_outdoor": 0.1633
+    }
+   },
+   "school_missed_dust_rate": {
+    "mafraq": 0.2665,
+    "mafraq_additive_delta": 0.2174,
+    "mafraq_no_safety": 0.6198,
+    "single_threshold": 0.6962
+   }
+  },
+  "eval_on_a": {
+   "school": {
+    "cost_per_1000_days": {
+     "mafraq": 1272.1,
+     "mafraq_additive_delta": 1751.1,
+     "mafraq_no_safety": 854.9,
+     "argmax_cause": 896.5,
+     "single_threshold": 1067.8,
+     "always_normal": 1167.7,
+     "oracle": 190.7
+    },
+    "mafraq_action_share": {
+     "delay_2h": 0.1873,
+     "normal": 0.482,
+     "remote_day": 0.3307
+    },
+    "single_threshold_action_share": {
+     "remote_day": 0.1539,
+     "normal": 0.8461
+    }
+   },
+   "road": {
+    "cost_per_1000_days": {
+     "mafraq": 1325.5,
+     "mafraq_additive_delta": 1740.9,
+     "mafraq_no_safety": 991.6,
+     "argmax_cause": 1066.6,
+     "single_threshold": 1105.4,
+     "always_normal": 1417.9,
+     "oracle": 159.0
+    },
+    "mafraq_action_share": {
+     "hold_travel": 0.1677,
+     "slow_convoy": 0.4243,
+     "normal": 0.408
+    },
+    "single_threshold_action_share": {
+     "hold_travel": 0.1539,
+     "normal": 0.8461
+    }
+   },
+   "outdoor_work": {
+    "cost_per_1000_days": {
+     "mafraq": 1126.6,
+     "mafraq_additive_delta": 1292.5,
+     "mafraq_no_safety": 671.3,
+     "argmax_cause": 781.2,
+     "single_threshold": 980.6,
+     "always_normal": 816.5,
+     "oracle": 254.0
+    },
+    "mafraq_action_share": {
+     "normal": 0.269,
+     "respirators": 0.6366,
+     "stop_outdoor": 0.0944
+    },
+    "single_threshold_action_share": {
+     "stop_outdoor": 0.1539,
+     "normal": 0.8461
+    }
+   },
+   "school_missed_dust_rate": {
+    "mafraq": 0.149,
+    "mafraq_additive_delta": 0.0942,
+    "mafraq_no_safety": 0.6401,
+    "single_threshold": 0.7063
+   }
+  }
+ },
+ "oof_saved": false,
+ "temporal_holdout": {
+  "train_days": 67125,
+  "test_days": 27454,
+  "dust": {
+   "gbm_auc": 0.8428,
+   "gbm_ap": 0.2624,
+   "logistic_auc": 0.8275,
+   "logistic_ap": 0.2584,
+   "events": 1309
+  },
+  "fog": {
+   "gbm_auc": 0.9323,
+   "gbm_ap": 0.6534,
+   "logistic_auc": 0.9248,
+   "logistic_ap": 0.6394,
+   "events": 2436
+  },
+  "rain": {
+   "gbm_auc": 0.9629,
+   "gbm_ap": 0.6542,
+   "logistic_auc": 0.9527,
+   "logistic_ap": 0.5988,
+   "events": 990
+  }
+ },
+ "ablations_grouped6": {
+  "full": {
+   "dust": {
+    "auc": 0.8249,
+    "ap": 0.3149
+   },
+   "fog": {
+    "auc": 0.909,
+    "ap": 0.585
+   },
+   "rain": {
+    "auc": 0.9515,
+    "ap": 0.528
+   }
+  },
+  "no_sector_memory": {
+   "dust": {
+    "auc": 0.8249,
+    "ap": 0.3139
+   },
+   "fog": {
+    "auc": 0.909,
+    "ap": 0.585
+   },
+   "rain": {
+    "auc": 0.9515,
+    "ap": 0.5277
+   }
+  },
+  "no_antecedent": {
+   "dust": {
+    "auc": 0.8249,
+    "ap": 0.3139
+   },
+   "fog": {
+    "auc": 0.9087,
+    "ap": 0.5839
+   },
+   "rain": {
+    "auc": 0.9515,
+    "ap": 0.5274
+   }
+  },
+  "no_persistence": {
+   "dust": {
+    "auc": 0.7811,
+    "ap": 0.2319
+   },
+   "fog": {
+    "auc": 0.8869,
+    "ap": 0.5143
+   },
+   "rain": {
+    "auc": 0.9497,
+    "ap": 0.521
+   }
+  },
+  "no_physics": {
+   "dust": {
+    "auc": 0.8242,
+    "ap": 0.3115
+   },
+   "fog": {
+    "auc": 0.909,
+    "ap": 0.5856
+   },
+   "rain": {
+    "auc": 0.9515,
+    "ap": 0.5282
+   }
+  }
+ },
+ "physics_global": {
+  "u0": 6.0,
+  "beta": 0.9
+ }
+}
