@@ -1,0 +1,19 @@
+name: FajrGate dawn triage gate
+description: Fail a workflow when tomorrow's dawn triage chooses a given action (e.g. remote_day).
+inputs:
+  input:
+    description: "JSON file with forecast aggregates (see examples/)"
+    required: true
+  activity:
+    description: "school | road | outdoor_work"
+    default: "school"
+  fail-on-action:
+    description: "Action that fails the workflow"
+    default: "remote_day"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        pip install "${{ github.action_path }}"
+        fajrgate assess --input "${{ inputs.input }}" --activity "${{ inputs.activity }}" --fail-on-action "${{ inputs.fail-on-action }}"

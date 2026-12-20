@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "FajrGate: dawn low-visibility cause triage (dust vs fog vs rain) with MAFRAQ action routing"
+authors:
+  - family-names: "AL-MAHMODI"
+    given-names: "Sharif Ahmed Mohammed Musaed"
+version: 0.1.0
+date-released: 2026-12-20
+license: MIT
+abstract: >-
+  Cause-specific low-visibility probabilities (dust/fog/rain) from daily
+  forecast aggregates, evaluated leave-one-station-out on real METAR labels
+  at 27 Arab/North-Africa stations, with the MAFRAQ cause-conditional action
+  routing algorithm by Sharif Ahmed Mohammed Musaed AL-MAHMODI and an
+  Arabic RTL dawn sheet. Built with AI assistance; all reported numbers
+  come from the shipped evaluation script on real data.
+keywords: [dust storm, fog, low visibility, triage, MAFRAQ, early warning, Arabic]

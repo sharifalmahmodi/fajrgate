@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "fajrgate"
+version = "0.1.0"
+description = "Dawn low-visibility cause triage for arid regions: dust vs fog vs rain probabilities from forecast aggregates, leave-one-station-out proof on real METAR labels, MAFRAQ activity-action routing, Arabic RTL dawn sheet. Offline, zero dependencies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Sharif Ahmed Mohammed Musaed AL-MAHMODI"}]
+keywords = ["dust-storm", "fog", "low-visibility", "early-warning", "triage", "arabic", "decision", "metar"]
+[project.scripts]
+fajrgate = "fajrgate.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+fajrgate = ["data/*.json"]
