@@ -1,0 +1,179 @@
+import json
+import math
+import os
+
+import pytest
+
+from fajrgate.features import (FEATURES, adapted_threshold_ms, derive,
+                               emission_flux, fog_saturation_index,
+                               sector_dryness_memory)
+from fajrgate.model import load_model, model_fingerprint, predict_causes
+from fajrgate.report import html_sheet, text_sheet
+from fajrgate.triage import COSTS, mafraq_decide, realised_cost, state_probabilities
+
+EXAMPLES = os.path.join(os.path.dirname(__file__), "..", "examples")
+
+
+def load_example(name):
+    with open(os.path.join(EXAMPLES, name)) as fh:
+        return json.load(fh)
+
+
+# ---- physics -------------------------------------------------------------
+def test_emission_flux_zero_below_threshold():
+    assert emission_flux(10.0, 7.0) == 0.0  # 10 km/h = 2.8 m/s < 7
+
+
+def test_emission_flux_increases_with_gust():
+    vals = [emission_flux(g, 7.0) for g in (30, 50, 70, 90)]
+    assert vals == sorted(vals) and vals[-1] > 0
+
+
+def test_adapted_threshold_rises_with_humidity_and_floors():
+    # moist crust binds loose material: same gust emits less dust
+    assert adapted_threshold_ms(5) < adapted_threshold_ms(30) < adapted_threshold_ms(70)
+    assert adapted_threshold_ms(-50) >= 3.5
+
+
+def test_fog_index_high_when_saturated_calm_clear():
+    hi = fog_saturation_index(0.2, 98, 3, 0)
+    lo = fog_saturation_index(12, 30, 60, 90)
+    assert hi > 0.7 and lo < 0.05
+
+
+def test_sector_memory_alignment_matters():
+    dry_days = [{"et0": 6, "precip": 0, "gust_dir": 270} for _ in range(14)]
+    dm, sdm_same = sector_dryness_memory(dry_days, 270)
+    _, sdm_opp = sector_dryness_memory(dry_days, 90)
+    assert dm > 0 and sdm_same > sdm_opp
+    assert sdm_same == pytest.approx(dm)  # perfect alignment
+
+
+def test_sector_memory_rain_cancels_dryness():
+    wet = [{"et0": 2, "precip": 9, "gust_dir": 270} for _ in range(14)]
+    assert sector_dryness_memory(wet, 270) == (0.0, 0.0)
+
+
+def test_derive_adds_physics_features():
+    row = derive({"gust_max": 80, "rhmin": 8,
+                  "spread_min": 1, "rhmax": 90, "wind_max": 10, "cloud_mean": 10})
+    assert row["emission_flux_adapted"] > 0
+    assert 0 <= row["fog_saturation_index"] <= 1
+
+
+# ---- MAFRAQ triage ----------------------------------------------------------
+def test_state_probabilities_sum_to_one():
+    q = state_probabilities({"dust": 0.5, "fog": 0.4, "rain": 0.3}, delta_dust=0.1)
+    assert sum(q.values()) == pytest.approx(1.0)
+    q2 = state_probabilities({"dust": 0.1, "fog": 0.05, "rain": 0.0})
+    assert q2["clear"] == pytest.approx(0.85)
+
+
+def test_mafraq_dust_school_remote_fog_school_delay():
+    dust = mafraq_decide({"dust": 0.8, "fog": 0.02, "rain": 0.0}, "school")
+    fog = mafraq_decide({"dust": 0.02, "fog": 0.8, "rain": 0.0}, "school")
+    assert dust["action"] == "remote_day"
+    assert fog["action"] == "delay_2h"
+
+
+def test_mafraq_clear_day_is_normal_everywhere():
+    for activity in COSTS:
+        d = mafraq_decide({"dust": 0.01, "fog": 0.01, "rain": 0.0}, activity)
+        assert d["action"] == "normal" and d["dominant_cause"] == "clear"
+
+
+def test_mafraq_delta_never_makes_dust_action_less_protective():
+    order = {"normal": 0, "delay_2h": 1, "remote_day": 2}
+    probs = {"dust": 0.22, "fog": 0.05, "rain": 0.02}
+    a0 = mafraq_decide(probs, "school", delta_dust=0.0)["action"]
+    a1 = mafraq_decide(probs, "school", delta_dust=0.3)["action"]
+    assert order[a1] >= order[a0]
+
+
+def test_mafraq_conflict_flag_on_close_causes():
+    d = mafraq_decide({"dust": 0.40, "fog": 0.36, "rain": 0.0}, "school")
+    assert d["conflict"] is True
+    d2 = mafraq_decide({"dust": 0.70, "fog": 0.05, "rain": 0.0}, "school")
+    assert d2["conflict"] is False
+
+
+def test_realised_cost_charges_worst_realised_cause():
+    assert realised_cost("normal", "school", {"dust": 1, "fog": 1, "rain": 0}) == 10.0
+    assert realised_cost("remote_day", "school", {"dust": 0, "fog": 0, "rain": 0}) == 3.0
+
+
+def test_mafraq_expected_costs_cover_all_actions():
+    d = mafraq_decide({"dust": 0.3, "fog": 0.3, "rain": 0.1}, "road")
+    assert set(d["expected_costs"]) == set(COSTS["road"])
+
+
+# ---- model / examples -----------------------------------------------------
+def test_model_loads_and_fingerprint_stable():
+    m = load_model()
+    assert m["features"] == FEATURES
+    assert model_fingerprint(m) == model_fingerprint(load_model())
+    assert set(m["heads"]) == {"dust", "fog", "rain"}
+
+
+@pytest.mark.parametrize("name", ["amman-dust-day.json", "amman-fog-day.json",
+                                  "tunis-clear-day.json", "casablanca-rain-day.json"])
+def test_examples_predict_valid_probabilities(name):
+    probs, filled = predict_causes(load_example(name))
+    assert set(probs) == {"dust", "fog", "rain"}
+    assert all(0.0 <= p <= 1.0 for p in probs.values())
+    assert filled == []
+
+
+def test_dust_example_scores_dust_above_clear_example():
+    dust, _ = predict_causes(load_example("amman-dust-day.json"))
+    clear, _ = predict_causes(load_example("tunis-clear-day.json"))
+    assert dust["dust"] > clear["dust"]
+
+
+def test_fog_example_scores_fog_above_clear_example():
+    fog, _ = predict_causes(load_example("amman-fog-day.json"))
+    clear, _ = predict_causes(load_example("tunis-clear-day.json"))
+    assert fog["fog"] > clear["fog"]
+
+
+def test_missing_inputs_filled_and_reported():
+    probs, filled = predict_causes({"gust_max": 60})
+    assert len(filled) > 20
+    assert all(0.0 <= p <= 1.0 for p in probs.values())
+
+
+def test_nan_input_is_filled_not_propagated():
+    row = load_example("tunis-clear-day.json")
+    row["gust_max"] = float("nan")
+    probs, filled = predict_causes(row)
+    assert "gust_max" in filled
+    assert all(math.isfinite(p) for p in probs.values())
+
+
+# ---- report ---------------------------------------------------------------
+def test_text_sheet_bilingual_with_disclaimer():
+    probs = {"dust": 0.7, "fog": 0.05, "rain": 0.01}
+    decisions = [mafraq_decide(probs, a) for a in ("school", "road", "outdoor_work")]
+    txt = text_sheet("Amman", "2025-04-30", probs, decisions)
+    assert "70%" in txt and "غبار" in txt and "not an official warning" in txt
+
+
+def test_html_sheet_is_rtl_and_escapes_place():
+    probs = {"dust": 0.1, "fog": 0.6, "rain": 0.0}
+    decisions = [mafraq_decide(probs, "school")]
+    page = html_sheet("<script>x</script>", "2025-01-01", probs, decisions)
+    assert 'dir="rtl"' in page and "<script>x" not in page
+
+
+def test_mafraq_safety_odds_monotone_and_clear_day_stays_normal():
+    order = {"normal": 0, "delay_2h": 1, "remote_day": 2}
+    probs = {"dust": 0.10, "fog": 0.05, "rain": 0.0}
+    a0 = mafraq_decide(probs, "school")["action"]
+    a1 = mafraq_decide(probs, "school", safety_odds=5.2)["action"]
+    assert order[a1] >= order[a0]
+    # odds inflation barely moves near-zero dust probability (unlike additive)
+    q = state_probabilities({"dust": 0.001, "fog": 0.0, "rain": 0.0}, safety_odds=5.2)
+    assert q["dust"] < 0.01
+    clear = mafraq_decide({"dust": 0.001, "fog": 0.01, "rain": 0.0},
+                          "school", safety_odds=5.2)
+    assert clear["action"] == "normal"
