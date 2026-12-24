@@ -1,0 +1,65 @@
+{
+  "real_rows": 94579,
+  "clean_rows_refused_after_fix": 0,
+  "sample_rows_per_family": 9458,
+  "activity": "school",
+  "safety_odds": 5.196,
+  "swapped_field_families_before_fix": {
+    "rhmax_rhmin_swap": {
+      "rows": 9458,
+      "action_flip_rate": 0.1886,
+      "dangerous_downgrade_rate": 0.1846,
+      "mean_max_cause_abs_dp": 0.059,
+      "refused_after_fix": 9458,
+      "undetectable_equal_value": 0
+    },
+    "tmax_tmin_swap": {
+      "rows": 9458,
+      "action_flip_rate": 0.0085,
+      "dangerous_downgrade_rate": 0.0,
+      "mean_max_cause_abs_dp": 0.0014,
+      "refused_after_fix": 9458,
+      "undetectable_equal_value": 0
+    },
+    "wind_gust_swap": {
+      "rows": 9458,
+      "action_flip_rate": 0.1488,
+      "dangerous_downgrade_rate": 0.0797,
+      "mean_max_cause_abs_dp": 0.0263,
+      "refused_after_fix": 9458,
+      "undetectable_equal_value": 0
+    },
+    "cloud_mean_min_swap": {
+      "rows": 9458,
+      "action_flip_rate": 0.0576,
+      "dangerous_downgrade_rate": 0.0572,
+      "mean_max_cause_abs_dp": 0.0216,
+      "refused_after_fix": 7608,
+      "undetectable_equal_value": 1850
+    },
+    "spread_min_mean_swap": {
+      "rows": 9458,
+      "action_flip_rate": 0.113,
+      "dangerous_downgrade_rate": 0.082,
+      "mean_max_cause_abs_dp": 0.0636,
+      "refused_after_fix": 9458,
+      "undetectable_equal_value": 0
+    },
+    "precip_windows_reversed": {
+      "rows": 9458,
+      "action_flip_rate": 0.0,
+      "dangerous_downgrade_rate": 0.0,
+      "mean_max_cause_abs_dp": 0.0,
+      "refused_after_fix": 5657,
+      "undetectable_equal_value": 3801
+    }
+  },
+  "zero_value_fog_index": {
+    "fog_index_correct_wind0": 0.8867,
+    "fog_index_0_1_0_wind0": 0.6867,
+    "relative_error_0_1_0": 0.2256,
+    "fog_index_after_fix": 0.8867,
+    "rhmax0_after_fix": 0.0
+  },
+  "bars": "flips>=1% or downgrades>=0.5% or mean|dp|>=0.01 (one family); zero relative error>=5%; pre-registered"
+}

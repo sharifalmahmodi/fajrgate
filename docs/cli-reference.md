@@ -24,7 +24,12 @@ previous 14 days (`fajrgate.features.sector_dryness_memory`).
 is pure cost-optimal mode (kappa=1, missed-dust rate rises - see
 docs/algorithms.md).
 
-Exit codes: 0 normal; 2 when `--fail-on-action` matches a decision.
+Exit codes: 0 normal; 2 when `--fail-on-action` matches a decision;
+3 when the aggregates are physically impossible (input contract, 0.2.0:
+swapped max/min fields, out-of-range values, non-monotonic precip
+windows — the offending fields are named on stderr). Missing fields are
+still median-filled and reported; in `batch`, empty cells count as
+missing and a contract violation names its CSV row.
 
 ## `fajrgate batch`
 ```
