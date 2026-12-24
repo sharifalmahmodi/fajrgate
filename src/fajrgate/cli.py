@@ -9,7 +9,7 @@ import sys
 from .features import CAUSES, InputContractError
 from .model import load_model, model_fingerprint, predict_causes
 from .report import html_sheet, text_sheet
-from .triage import COSTS, mafraq_decide
+from .triage import ACTION_LABELS, COSTS, DecisionContractError, mafraq_decide
 
 
 def _assess_row(row: dict, activities: list[str], model: dict,
@@ -60,13 +60,23 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "assess":
+        if args.fail_on_action and args.fail_on_action not in ACTION_LABELS:
+            # A typo'd gate name would never match a decision and the CI
+            # gate would silently pass forever (0.3.0 decision contract).
+            print(f"fajrgate: unknown --fail-on-action {args.fail_on_action!r} "
+                  f"(known: {sorted(ACTION_LABELS)})", file=sys.stderr)
+            return 3
         with open(args.input, encoding="utf-8") as fh:
             row = json.load(fh)
+        if not isinstance(row, dict):
+            print(f"fajrgate: input JSON must be an object of forecast "
+                  f"aggregates, got {type(row).__name__}", file=sys.stderr)
+            return 3
         activities = args.activity or sorted(COSTS)
         kappa = 1.0 if args.no_safety else args.safety_odds
         try:
             result = _assess_row(row, activities, model, safety_odds=kappa)
-        except InputContractError as exc:
+        except (InputContractError, DecisionContractError) as exc:
             print(f"fajrgate: {exc}", file=sys.stderr)
             return 3
         result.update({"place": args.place, "date": args.date,
@@ -101,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
                     clean[k] = v
             try:
                 result = _assess_row(clean, [args.activity], model)
-            except InputContractError as exc:
+            except (InputContractError, DecisionContractError) as exc:
                 print(f"fajrgate: row {len(out_rows) + 2}: {exc}",
                       file=sys.stderr)
                 return 3
