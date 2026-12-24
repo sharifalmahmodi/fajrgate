@@ -1,0 +1,158 @@
+{
+  "rows_total": 94579,
+  "sample_rows": 9458,
+  "activity": "school",
+  "calibrated_kappa": 5.196,
+  "probabilities": "shipped model on real rows (not LOSO; decision-layer corruption measurement)",
+  "clean_decisions_changed_by_contract": 0,
+  "families_before_0_2_0": {
+    "percent_scale_probs": {
+      "flips": 6850,
+      "flip_share": 0.7243,
+      "dangerous_downgrades": 0,
+      "downgrade_share": 0.0,
+      "upgrades": 6850,
+      "refused_after": 9386
+    },
+    "dust_key_dropped": {
+      "flips": 2908,
+      "flip_share": 0.3075,
+      "dangerous_downgrades": 2908,
+      "downgrade_share": 0.3075,
+      "upgrades": 0,
+      "refused_after": 9458
+    },
+    "dust_nan": {
+      "flips": 6850,
+      "flip_share": 0.7243,
+      "dangerous_downgrades": 0,
+      "downgrade_share": 0.0,
+      "upgrades": 6850,
+      "refused_after": 9458
+    },
+    "kappa_nan_safety_off": {
+      "flips": 2343,
+      "flip_share": 0.2477,
+      "dangerous_downgrades": 2343,
+      "downgrade_share": 0.2477,
+      "upgrades": 0,
+      "refused_after": 9458
+    }
+  },
+  "fail_on_action_gate": {
+    "correct_name_trips_in_sample": 2608,
+    "typo_name_trips_before": 0,
+    "typo_exit_after": 3,
+    "correct_exit_after_on_dust_example": 2
+  },
+  "invalid_grid": {
+    "empty_probs": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "missing_dust": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "typo_cause_dustt": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "extra_cause_clear": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "nan_dust": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "inf_fog": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "percent_scale": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "negative_dust": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "bool_dust": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "string_dust": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "probs_not_dict": {
+      "before": "bare_crash:AttributeError",
+      "after": "named_refusal"
+    },
+    "kappa_nan": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "kappa_negative": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "kappa_below_1": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "kappa_inf": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "delta_nan": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "delta_negative": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "delta_above_1": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "margin_nan": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "margin_negative": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "unknown_activity": {
+      "before": "bare_crash:KeyError",
+      "after": "named_refusal"
+    },
+    "costs_nan": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "costs_missing_state": {
+      "before": "bare_crash:KeyError",
+      "after": "named_refusal"
+    },
+    "costs_negative": {
+      "before": "silent",
+      "after": "named_refusal"
+    },
+    "costs_unknown_action": {
+      "before": "bare_crash:KeyError",
+      "after": "named_refusal"
+    }
+  },
+  "invalid_silent_before": 21,
+  "invalid_named_refusal_after": 25,
+  "invalid_total": 25,
+  "preregistered_bars": {
+    "family_flip_share>=0.01_or_downgrade_share>=0.005": true,
+    "silent_invalid>=10": true,
+    "typo_gate_0_while_correct>0": true
+  }
+}

@@ -27,9 +27,12 @@ docs/algorithms.md).
 Exit codes: 0 normal; 2 when `--fail-on-action` matches a decision;
 3 when the aggregates are physically impossible (input contract, 0.2.0:
 swapped max/min fields, out-of-range values, non-monotonic precip
-windows — the offending fields are named on stderr). Missing fields are
-still median-filled and reported; in `batch`, empty cells count as
-missing and a contract violation names its CSV row.
+windows — the offending fields are named on stderr) or the decision
+inputs are impossible (decision contract, 0.3.0: unknown
+`--fail-on-action` name, `--safety-odds` below 1 or non-finite,
+non-object input JSON). Missing fields are still median-filled and
+reported; in `batch`, empty cells count as missing and a contract
+violation names its CSV row.
 
 ## `fajrgate batch`
 ```
