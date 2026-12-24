@@ -177,3 +177,58 @@ def test_mafraq_safety_odds_monotone_and_clear_day_stays_normal():
     clear = mafraq_decide({"dust": 0.001, "fog": 0.01, "rain": 0.0},
                           "school", safety_odds=5.2)
     assert clear["action"] == "normal"
+
+
+# ---- input contract (0.2.0) -------------------------------------------------
+def test_zero_is_a_real_value_not_missing():
+    calm = derive({"spread_min": 0.2, "rhmax": 98, "wind_max": 0,
+                   "cloud_mean": 0})
+    assert calm["fog_saturation_index"] == pytest.approx(
+        fog_saturation_index(0.2, 98, 0, 0))
+    dry = derive({"spread_min": 0.2, "rhmax": 0, "wind_max": 10,
+                  "cloud_mean": 0})
+    assert dry["fog_saturation_index"] == 0.0
+    # gust_dir=0 is north: aligned memory must exceed opposite-sector
+    north = [{"et0": 6, "precip": 0, "gust_dir": 0} for _ in range(14)]
+    _, sdm_same = sector_dryness_memory(north, 0)
+    _, sdm_opp = sector_dryness_memory(north, 180)
+    assert sdm_same > sdm_opp
+
+
+def test_swapped_fields_are_refused_with_names():
+    from fajrgate.features import InputContractError, validate_row
+    row = load_example("amman-fog-day.json")
+    row["rhmax"], row["rhmin"] = row["rhmin"], row["rhmax"]
+    problems = validate_row(row)
+    assert any("rhmin" in p and "rhmax" in p for p in problems)
+    with pytest.raises(InputContractError):
+        predict_causes(row)
+    # validate=False reproduces the 0.1.0 silent behaviour (benchmark only)
+    probs, _ = predict_causes(row, validate=False)
+    assert all(0.0 <= p <= 1.0 for p in probs.values())
+
+
+def test_impossible_ranges_and_windows_refused():
+    from fajrgate.features import validate_row
+    base = load_example("tunis-clear-day.json")
+    for mutate in (
+            lambda r: r.update(rhmax=140),
+            lambda r: r.update(lat=91),
+            lambda r: r.update(precip_3d=r["precip_30d"] + 50),
+            lambda r: r.update(wind_mean=r["wind_max"] + 30),
+            lambda r: r.update(doy_sin=2.0),
+            lambda r: r.update(prev_dust=0.5),
+            lambda r: r.update(gust_max="storm"),
+    ):
+        row = dict(base)
+        mutate(row)
+        assert validate_row(row), row
+
+
+def test_examples_and_missing_still_pass_contract():
+    from fajrgate.features import validate_row
+    for name in ("amman-dust-day.json", "amman-fog-day.json",
+                 "tunis-clear-day.json", "casablanca-rain-day.json"):
+        assert validate_row(load_example(name)) == []
+    assert validate_row({}) == []          # missing -> median fill
+    assert validate_row({"gust_max": float("nan")}) == []
