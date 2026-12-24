@@ -6,7 +6,7 @@ import csv
 import json
 import sys
 
-from .features import CAUSES
+from .features import CAUSES, InputContractError
 from .model import load_model, model_fingerprint, predict_causes
 from .report import html_sheet, text_sheet
 from .triage import COSTS, mafraq_decide
@@ -64,7 +64,11 @@ def main(argv: list[str] | None = None) -> int:
             row = json.load(fh)
         activities = args.activity or sorted(COSTS)
         kappa = 1.0 if args.no_safety else args.safety_odds
-        result = _assess_row(row, activities, model, safety_odds=kappa)
+        try:
+            result = _assess_row(row, activities, model, safety_odds=kappa)
+        except InputContractError as exc:
+            print(f"fajrgate: {exc}", file=sys.stderr)
+            return 3
         result.update({"place": args.place, "date": args.date,
                        "model_fingerprint": model_fingerprint(model)})
         if args.html:
@@ -88,11 +92,19 @@ def main(argv: list[str] | None = None) -> int:
         for row in rows:
             clean = {}
             for k, v in row.items():
+                if v is None or (isinstance(v, str) and not v.strip()):
+                    clean[k] = None  # empty cell = missing, median-filled
+                    continue
                 try:
                     clean[k] = float(v)
                 except (TypeError, ValueError):
                     clean[k] = v
-            result = _assess_row(clean, [args.activity], model)
+            try:
+                result = _assess_row(clean, [args.activity], model)
+            except InputContractError as exc:
+                print(f"fajrgate: row {len(out_rows) + 2}: {exc}",
+                      file=sys.stderr)
+                return 3
             d = result["decisions"][0]
             out_rows.append({"place": row.get("place", ""), "date": row.get("date", ""),
                              **{f"p_{c}": result["probabilities"][c] for c in CAUSES},

@@ -76,21 +76,118 @@ def fog_saturation_index(spread_min: float, rhmax: float, wind_max_kmh: float,
     return sat * (0.5 + 0.5 * calm) * clear * (min(max(rhmax, 0.0), 100.0) / 100.0)
 
 
+def _num(value, default: float) -> float:
+    """Numeric value or default when missing.  0 is a real measurement
+    (calm wind, dry air, clear sky), never a missing marker: the 0.1.0
+    ``or`` defaults silently replaced wind_max=0 with 15 km/h and
+    rhmax=0 with 50% inside the fog index (docs/input-contract.json)."""
+    return default if value is None else float(value)
+
+
 def derive(row: dict, u0: float = 6.0, beta: float = 0.45) -> dict:
     """Add derived physics features to a raw aggregate row (in place copy)."""
     out = dict(row)
-    if "trange" not in out and "tmax" in out and "tmin" in out:
+    if out.get("trange") is None and out.get("tmax") is not None \
+            and out.get("tmin") is not None:
         out["trange"] = out["tmax"] - out["tmin"]
-    rhmin = out.get("rhmin")
-    rhmin = 20.0 if rhmin is None else float(rhmin)
     out["emission_flux_adapted"] = emission_flux(
-        float(out.get("gust_max", 0.0) or 0.0), adapted_threshold_ms(rhmin, u0, beta))
+        _num(out.get("gust_max"), 0.0),
+        adapted_threshold_ms(_num(out.get("rhmin"), 20.0), u0, beta))
     out["fog_saturation_index"] = fog_saturation_index(
-        float(out.get("spread_min", 5.0) if out.get("spread_min") is not None else 5.0),
-        float(out.get("rhmax", 50.0) or 50.0),
-        float(out.get("wind_max", 15.0) or 15.0),
-        float(out.get("cloud_mean", 50.0) if out.get("cloud_mean") is not None else 50.0))
+        _num(out.get("spread_min"), 5.0),
+        _num(out.get("rhmax"), 50.0),
+        _num(out.get("wind_max"), 15.0),
+        _num(out.get("cloud_mean"), 50.0))
     return out
+
+
+class InputContractError(ValueError):
+    """Raised when forecast aggregates are physically impossible.
+
+    A swapped max/min field pair, a fraction where a percent belongs, or
+    non-monotonic antecedent windows must fail loudly with the field
+    named, not silently change a dawn decision.  Missing/NaN fields are
+    NOT contract violations: they are filled from training medians and
+    reported, as before.
+    """
+
+
+# (field, low, high) hard physical ranges; tolerances sized so every one
+# of the 94,579 real training rows passes (scripts/input_contract_benchmark.py).
+_RANGES = {
+    "lat": (-90.0, 90.0), "lon": (-180.0, 180.0),
+    "rhmax": (0.0, 100.0), "rhmin": (0.0, 100.0), "prev_rhmax": (0.0, 100.0),
+    "cloud_mean": (0.0, 100.0), "cloud_min": (0.0, 100.0),
+    "pressure": (870.0, 1085.0), "days_since_rain": (0.0, 366.0),
+    "spread_min": (-2.0, 60.0), "spread_mean": (-2.0, 60.0),
+    "prev_spread_min": (-2.0, 60.0), "trange": (-0.1, 60.0),
+}
+_NONNEGATIVE = (
+    "precip", "precip_3d", "precip_7d", "precip_14d", "precip_30d",
+    "prev_precip", "wind_max", "wind_mean", "gust_max",
+    "prev_wind_max", "prev_gust_max", "et0", "et0_14d", "vpd_max",
+    "dryness_memory", "sector_dryness_memory",
+)
+# (smaller, larger, tolerance): ordering every real aggregate day obeys.
+# gust tolerance 0.5 covers 2 real ERA5 rows where gust < wind_max by
+# <=0.3 km/h; the rest is rounding slack for hand-entered forecasts.
+_ORDER = (
+    ("tmin", "tmax", 0.1), ("rhmin", "rhmax", 0.1),
+    ("wind_mean", "wind_max", 0.5), ("wind_max", "gust_max", 0.5),
+    ("cloud_min", "cloud_mean", 0.1), ("spread_min", "spread_mean", 0.1),
+    ("precip_3d", "precip_7d", 0.1), ("precip_7d", "precip_14d", 0.1),
+    ("precip_14d", "precip_30d", 0.1),
+    ("sector_dryness_memory", "dryness_memory", 0.1),
+)
+
+
+def validate_row(row: dict) -> list[str]:
+    """Return contract violations for a raw aggregate row ([] = valid).
+
+    Only present, finite, numeric fields are judged; missing/NaN fields
+    are the median-fill path's business.  Non-numeric values are
+    violations (they used to crash deep inside float()).
+    """
+    vals: dict[str, float] = {}
+    problems: list[str] = []
+    for name in FEATURES:
+        v = row.get(name)
+        if v is None:
+            continue
+        if isinstance(v, bool):
+            v = float(v)
+        try:
+            fv = float(v)
+        except (TypeError, ValueError):
+            problems.append(f"{name}={v!r} is not numeric")
+            continue
+        if math.isnan(fv) or math.isinf(fv):
+            continue
+        vals[name] = fv
+    for name, (lo, hi) in _RANGES.items():
+        if name in vals and not lo <= vals[name] <= hi:
+            problems.append(f"{name}={vals[name]} outside [{lo}, {hi}]")
+    for name in _NONNEGATIVE:
+        if name in vals and vals[name] < -0.01:
+            problems.append(f"{name}={vals[name]} is negative")
+    for small, big, tol in _ORDER:
+        if small in vals and big in vals and vals[small] > vals[big] + tol:
+            problems.append(
+                f"{small}={vals[small]} > {big}={vals[big]} "
+                f"(swapped fields?)")
+    if {"trange", "tmax", "tmin"} <= vals.keys() and \
+            abs(vals["trange"] - (vals["tmax"] - vals["tmin"])) > 0.6:
+        problems.append(
+            f"trange={vals['trange']} != tmax-tmin="
+            f"{vals['tmax'] - vals['tmin']:.2f}")
+    for a, b in (("doy_sin", "doy_cos"), ("gust_dir_sin", "gust_dir_cos")):
+        if a in vals and b in vals and \
+                abs(vals[a] ** 2 + vals[b] ** 2 - 1.0) > 0.02:
+            problems.append(f"{a}/{b} are not a unit sin/cos pair")
+    for name in ("prev_dust", "prev_fog", "prev_rain"):
+        if name in vals and vals[name] not in (0.0, 1.0):
+            problems.append(f"{name}={vals[name]} is not 0/1")
+    return problems
 
 
 def sector_dryness_memory(daily: list[dict], gust_dir_deg: float,
@@ -107,8 +204,10 @@ def sector_dryness_memory(daily: list[dict], gust_dir_deg: float,
     sdm = 0.0
     prev = list(reversed(daily))[:horizon]
     for k, day in enumerate(prev, start=1):
-        dry = max(0.0, float(day.get("et0", 0.0) or 0.0) - float(day.get("precip", 0.0) or 0.0))
-        align = 0.5 + 0.5 * math.cos(math.radians(gust_dir_deg - float(day.get("gust_dir", gust_dir_deg) or gust_dir_deg)))
+        dry = max(0.0, _num(day.get("et0"), 0.0) - _num(day.get("precip"), 0.0))
+        # gust_dir=0 is north, a real sector, not a missing marker.
+        align = 0.5 + 0.5 * math.cos(math.radians(
+            gust_dir_deg - _num(day.get("gust_dir"), gust_dir_deg)))
         w = decay ** k
         dm += w * dry
         sdm += w * dry * align

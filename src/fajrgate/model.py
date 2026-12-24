@@ -12,7 +12,7 @@ import json
 import math
 import os
 
-from .features import CAUSES, FEATURES, derive
+from .features import CAUSES, FEATURES, InputContractError, derive, validate_row
 
 _MODEL_PATH = os.path.join(os.path.dirname(__file__), "data", "model.json")
 _cache: dict | None = None
@@ -44,8 +44,20 @@ def _sigmoid(z: float) -> float:
     return 1.0 / (1.0 + math.exp(-z))
 
 
-def predict_causes(row: dict, model: dict | None = None) -> tuple[dict, list[str]]:
-    """Return ({cause: probability}, [features filled from medians])."""
+def predict_causes(row: dict, model: dict | None = None,
+                   validate: bool = True) -> tuple[dict, list[str]]:
+    """Return ({cause: probability}, [features filled from medians]).
+
+    Physically impossible aggregates raise InputContractError naming the
+    fields (0.2.0 input contract; ``validate=False`` reproduces the 0.1.0
+    silent behaviour for the benchmark only).  Missing/NaN fields are
+    still filled from medians and reported.
+    """
+    if validate:
+        problems = validate_row(row)
+        if problems:
+            raise InputContractError(
+                "impossible forecast aggregates: " + "; ".join(problems))
     model = model or load_model()
     phys = model.get("physics", {})
     full = derive(row, u0=phys.get("u0", 9.0), beta=phys.get("beta", 0.055))
