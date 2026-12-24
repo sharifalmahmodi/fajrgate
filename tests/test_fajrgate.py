@@ -232,3 +232,79 @@ def test_examples_and_missing_still_pass_contract():
         assert validate_row(load_example(name)) == []
     assert validate_row({}) == []          # missing -> median fill
     assert validate_row({"gust_max": float("nan")}) == []
+
+
+# ---- decision contract (0.3.0) ----------------------------------------------
+def test_missing_or_typo_cause_never_defaults_to_clear():
+    from fajrgate.triage import DecisionContractError
+    for bad in ({}, {"fog": 0.9, "rain": 0.0},
+                {"dustt": 0.9, "fog": 0.0, "rain": 0.0},
+                {"dust": 0.1, "fog": 0.0, "rain": 0.0, "clear": 0.9}):
+        with pytest.raises(DecisionContractError):
+            mafraq_decide(bad, "school")
+    # validate=False reproduces the 0.2.0 silent clear day (benchmark only)
+    assert mafraq_decide({}, "school", validate=False)["action"] == "normal"
+
+
+def test_percent_nan_and_out_of_range_probs_refused():
+    from fajrgate.triage import DecisionContractError
+    base = {"dust": 0.2, "fog": 0.05, "rain": 0.02}
+    for bad in ({"dust": 68, "fog": 2, "rain": 8},
+                {**base, "dust": float("nan")},
+                {**base, "fog": float("inf")},
+                {**base, "dust": -0.5},
+                {**base, "dust": True},
+                {**base, "dust": "0.9"}):
+        with pytest.raises(DecisionContractError):
+            mafraq_decide(bad, "school")
+
+
+def test_kappa_delta_and_margin_contract():
+    from fajrgate.triage import DecisionContractError
+    base = {"dust": 0.2, "fog": 0.05, "rain": 0.02}
+    for kw in ({"safety_odds": float("nan")}, {"safety_odds": -5},
+               {"safety_odds": 0.5}, {"safety_odds": float("inf")},
+               {"delta_dust": float("nan")}, {"delta_dust": -0.2},
+               {"delta_dust": 1.5}, {"conflict_margin": float("nan")},
+               {"conflict_margin": -0.1}):
+        with pytest.raises(DecisionContractError):
+            mafraq_decide(base, "school", **kw)
+    # kappa=1 stays the explicit cost-optimal mode
+    assert mafraq_decide(base, "school", safety_odds=1.0)["action"]
+
+
+def test_activity_and_cost_matrix_contract():
+    from fajrgate.triage import DecisionContractError
+    base = {"dust": 0.9, "fog": 0.0, "rain": 0.0}
+    with pytest.raises(DecisionContractError):
+        mafraq_decide(base, "hospital")
+    nan_costs = {"school": {
+        "normal": {"dust": float("nan"), "fog": 0, "rain": 0, "clear": 0},
+        "remote_day": {"dust": 1, "fog": 3, "rain": 2, "clear": 3}}}
+    with pytest.raises(DecisionContractError):
+        mafraq_decide(base, "school", costs=nan_costs)
+    # 0.2.0 chose the unprotected action here (NaN expected cost won)
+    legacy = mafraq_decide(base, "school", costs=nan_costs, validate=False)
+    assert legacy["action"] == "normal"
+    with pytest.raises(DecisionContractError):
+        mafraq_decide(base, "school",
+                      costs={"school": {"normal": {"dust": 10}}})
+    with pytest.raises(DecisionContractError):
+        realised_cost("close_everything", "school", {"dust": 1})
+
+
+def test_cli_decision_contract_exit_codes(tmp_path):
+    from fajrgate.cli import main
+    example = os.path.join(EXAMPLES, "amman-dust-day.json")
+    # typo'd gate name: refused (3), never a silent pass; correct name: 2
+    assert main(["assess", "--input", example, "--activity", "school",
+                 "--fail-on-action", "remote-dya"]) == 3
+    assert main(["assess", "--input", example, "--activity", "school",
+                 "--fail-on-action", "remote_day"]) == 2
+    assert main(["assess", "--input", example,
+                 "--safety-odds", "nan"]) == 3
+    assert main(["assess", "--input", example,
+                 "--safety-odds", "-5"]) == 3
+    bad = tmp_path / "list.json"
+    bad.write_text("[1, 2]", encoding="utf-8")
+    assert main(["assess", "--input", str(bad)]) == 3
