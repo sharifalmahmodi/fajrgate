@@ -80,6 +80,30 @@ reproduce with `scripts/input_contract_benchmark.py`.
 
 ![Input-contract benchmark on real rows](docs/screenshots/04-input-contract.png)
 
+**0.3.0 decision contract.** 0.2.0 contracted the forecast aggregates;
+the MAFRAQ decision layer was never contracted. A missing or typo'd
+cause probability defaulted to 0 (empty probs = a confident clear day),
+percent-scale probabilities were clamped into equal thirds, NaN dust
+became 1.0, `kappa=NaN`/negative silently switched the calibrated
+safety inflation off, NaN costs made the unprotected action win at
+p_dust=0.9, and a typo'd `--fail-on-action` CI gate never tripped.
+Measured on 9,458 sampled real days (school, calibrated κ=5.196,
+shipped-model probabilities — decision-layer corruption, not model
+skill): dropping the dust key upstream flipped **30.8%** of school
+actions, every one a dangerous downgrade; κ=NaN flipped **24.8%**, all
+downgrades; percent-scale probs and NaN dust each flipped **72.4%**;
+the typo gate tripped on 0 of 2,608 remote_day days; 21 of 25 declared
+invalid decision inputs were silently accepted. 0.3.0 refuses all of
+them by name (`DecisionContractError`, CLI exit 3; unknown
+`--fail-on-action` refused before scoring, correct name still exits 2),
+never reinterprets percent-scale input, and changes **0** clean
+decisions. Declared limit: percent-scale rows where every p ≤ 0.01
+stay inside [0, 1] and are undetectable in principle (72 of 9,458).
+Numbers: [docs/decision-contract.json](docs/decision-contract.json),
+reproduce with `scripts/decision_contract_benchmark.py`.
+
+![Decision-contract benchmark on real rows](docs/screenshots/05-decision-contract.png)
+
 ## Quick start
 
 Zero runtime dependencies. Python ≥ 3.10.
