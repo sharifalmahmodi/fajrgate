@@ -64,6 +64,22 @@ tolerance in every activity. The trade is printed, not spun:
 ![Leave-one-station-out cause skill vs baselines](docs/screenshots/02-loso-skill.png)
 ![MAFRAQ policy backtest: cost and missed dust](docs/screenshots/03-policy-backtest.png)
 
+**0.2.0 input contract.** 0.1.0 accepted physically impossible forecast
+aggregates silently, and treated real zeros (calm `wind_max=0`, `rhmax=0`)
+as missing inside the fog index. Measured on the real rows (9,458-row
+sample, school activity): swapping `rhmax`/`rhmin` flipped the dawn action
+on 18.9% of days — 18.5% to a *less* protective action — and
+`wind_max`/`gust_max` on 14.9%; the fog index at calm wind carried a 22.6%
+relative error. 0.2.0 refuses impossible aggregates by field name
+(`InputContractError`, CLI exit 3), treats 0 as a measurement, and accepts
+all 94,579 real training rows with clean predictions unchanged. Equal-value
+swaps are undetectable in principle and declared; the precip-window family
+moved nothing (no shipped stump splits on those features) and is printed
+as the null it is. Numbers: [docs/input-contract.json](docs/input-contract.json),
+reproduce with `scripts/input_contract_benchmark.py`.
+
+![Input-contract benchmark on real rows](docs/screenshots/04-input-contract.png)
+
 ## Quick start
 
 Zero runtime dependencies. Python ≥ 3.10.
