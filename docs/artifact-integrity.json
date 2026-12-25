@@ -1,0 +1,249 @@
+{
+  "example": "examples/amman-dust-day.json (real ERA5 aggregates, METAR dust day)",
+  "clean_p_dust": 0.7786,
+  "clean_school_action": "remote_day",
+  "clean_legacy_identical": true,
+  "grid": {
+    "platt_a_negated_dust": {
+      "before": "silent",
+      "p_dust": 0.3171,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.4614,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "platt_a_zero_dust": {
+      "before": "silent",
+      "p_dust": 0.561,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.2176,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "init_minus20_dust": {
+      "before": "silent",
+      "p_dust": 0.0,
+      "school_action": "normal",
+      "less_protective": true,
+      "p_dust_drop": 0.7786,
+      "schema": "accepted",
+      "after": "checksum_refusal"
+    },
+    "stumps_empty_dust": {
+      "before": "silent",
+      "p_dust": 0.0573,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.7213,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "stumps_left_right_swapped_dust": {
+      "before": "silent",
+      "p_dust": 0.0063,
+      "school_action": "normal",
+      "less_protective": true,
+      "p_dust_drop": 0.7723,
+      "schema": "accepted",
+      "after": "checksum_refusal"
+    },
+    "threshold_nan_first_dust": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "threshold_string_first_dust": {
+      "before": "bare_crash:TypeError",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "stump_feature_unknown": {
+      "before": "bare_crash:KeyError",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "head_missing_fog": {
+      "before": "bare_crash:KeyError",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "head_extra_clear": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "median_missing_rhmax": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "median_nan_rhmax": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "median_string_rhmax": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "physics_u0_negative": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "physics_beta_nan": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "physics_missing": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "mafraq_safety_odds_below1": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "mafraq_safety_odds_nan": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "mafraq_missing": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "features_reordered": {
+      "before": "bare_crash:ValueError",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "unknown_top_key": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "version_empty": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "days_zero": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "stations_empty": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "named_refusal",
+      "after": "named_refusal"
+    },
+    "checksum_tampered": {
+      "before": "silent",
+      "p_dust": 0.7786,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.0,
+      "schema": "accepted",
+      "after": "checksum_refusal"
+    },
+    "init_shifted_schema_valid": {
+      "before": "silent",
+      "p_dust": 0.1114,
+      "school_action": "remote_day",
+      "less_protective": false,
+      "p_dust_drop": 0.6672,
+      "schema": "accepted",
+      "after": "checksum_refusal"
+    }
+  },
+  "silent_before": 22,
+  "harmful_silent_before": 5,
+  "schema_refused": 22,
+  "after_refused": 26,
+  "total": 26,
+  "sheet_dated_has_fingerprint_and_validity": true,
+  "sheet_undated_declared": true,
+  "preregistered_bars": {
+    "B1_silent>=10": true,
+    "B2_harmful>=3": true,
+    "B3_after_refuses_all": true,
+    "B4_clean_identical": true,
+    "B5_sheet_fingerprint_validity": true
+  },
+  "note": "Headline LOSO metrics unchanged, declared not re-run; model values unchanged, only sha256 field added."
+}
