@@ -308,3 +308,45 @@ def test_cli_decision_contract_exit_codes(tmp_path):
     bad = tmp_path / "list.json"
     bad.write_text("[1, 2]", encoding="utf-8")
     assert main(["assess", "--input", str(bad)]) == 3
+
+
+# ---- artifact integrity (0.4.0) ---------------------------------------------
+def test_shipped_artifact_validates_and_checksum_matches():
+    from fajrgate.model import artifact_sha256, validate_model
+    m = load_model()
+    assert validate_model(m) is m
+    assert m["sha256"] == artifact_sha256(m)
+
+
+def test_artifact_mutations_refused_by_name():
+    import copy
+    from fajrgate.model import ModelContractError, validate_model
+    base = load_model()
+    for mutate in (
+            lambda x: x["heads"]["dust"]["platt"].update(a=-1),
+            lambda x: x["heads"]["dust"].update(stumps=[]),
+            lambda x: x["medians"].update(rhmax=float("nan")),
+            lambda x: x["mafraq"].update(safety_odds=0.5),
+            lambda x: x.update(backdoor=True),
+            lambda x: x["heads"]["dust"].update(init=-20),  # schema-valid, checksum
+    ):
+        bad = copy.deepcopy(base)
+        mutate(bad)
+        with pytest.raises(ModelContractError):
+            validate_model(bad)
+        with pytest.raises(ModelContractError):
+            predict_causes({"gust_max": 60}, bad)
+
+
+def test_sheet_carries_fingerprint_and_validity():
+    probs = {"dust": 0.8, "fog": 0.02, "rain": 0.06}
+    decisions = [mafraq_decide(probs, "school")]
+    txt = text_sheet("Amman", "2025-04-30", probs, decisions,
+                     model_fingerprint="abc123")
+    assert "Valid for: 2025-04-30" in txt and "abc123" in txt
+    undated = text_sheet("Amman", "", probs, decisions,
+                         model_fingerprint="abc123")
+    assert "date not supplied" in undated
+    page = html_sheet("Amman", "2025-04-30", probs, decisions,
+                      model_fingerprint="abc123")
+    assert "Valid for: 2025-04-30" in page and "abc123" in page
