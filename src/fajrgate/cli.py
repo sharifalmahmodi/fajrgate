@@ -7,7 +7,7 @@ import json
 import sys
 
 from .features import CAUSES, InputContractError
-from .model import load_model, model_fingerprint, predict_causes
+from .model import ModelContractError, load_model, model_fingerprint, predict_causes
 from .report import html_sheet, text_sheet
 from .triage import ACTION_LABELS, COSTS, DecisionContractError, mafraq_decide
 
@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
         info = {k: model.get(k) for k in ("version", "trained_on", "stations", "days",
                                           "physics", "mafraq")}
         info["fingerprint"] = model_fingerprint(model)
+        info["sha256"] = model.get("sha256")
         info["heads"] = {c: {"stumps": len(model["heads"][c]["stumps"])} for c in CAUSES}
         print(json.dumps(info, indent=2))
         return 0
@@ -76,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
         kappa = 1.0 if args.no_safety else args.safety_odds
         try:
             result = _assess_row(row, activities, model, safety_odds=kappa)
-        except (InputContractError, DecisionContractError) as exc:
+        except (InputContractError, DecisionContractError, ModelContractError) as exc:
             print(f"fajrgate: {exc}", file=sys.stderr)
             return 3
         result.update({"place": args.place, "date": args.date,
@@ -84,12 +85,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.html:
             with open(args.html, "w", encoding="utf-8") as fh:
                 fh.write(html_sheet(args.place, args.date, result["probabilities"],
-                                    result["decisions"], result["filled_inputs"]))
+                                    result["decisions"], result["filled_inputs"],
+                                    model_fingerprint=model_fingerprint(model)))
         if args.json:
             print(json.dumps(result, indent=2, ensure_ascii=False))
         else:
             print(text_sheet(args.place, args.date, result["probabilities"],
-                             result["decisions"], result["filled_inputs"]))
+                             result["decisions"], result["filled_inputs"],
+                             model_fingerprint=model_fingerprint(model)))
         if args.fail_on_action and any(d["action"] == args.fail_on_action
                                        for d in result["decisions"]):
             return 2
@@ -111,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
                     clean[k] = v
             try:
                 result = _assess_row(clean, [args.activity], model)
-            except (InputContractError, DecisionContractError) as exc:
+            except (InputContractError, DecisionContractError, ModelContractError) as exc:
                 print(f"fajrgate: row {len(out_rows) + 2}: {exc}",
                       file=sys.stderr)
                 return 3

@@ -16,8 +16,12 @@ def _pct(p: float) -> str:
 
 
 def text_sheet(place: str, date: str, probs: dict, decisions: list[dict],
-               filled: list[str] | None = None) -> str:
-    lines = [f"FajrGate dawn sheet - {place} - {date}", "=" * 56]
+               filled: list[str] | None = None,
+               model_fingerprint: str | None = None) -> str:
+    lines = [f"FajrGate dawn sheet - {place} - {date or '(date not supplied)'}", "=" * 56]
+    lines.append(f"  Valid for: {date}" if date else "  Valid for: date not supplied - do not reuse as a dated sheet")
+    if model_fingerprint:
+        lines.append(f"  Model fingerprint: {model_fingerprint}")
     for cause in ("dust", "fog", "rain"):
         en, ar = CAUSE_LABELS[cause]
         lines.append(f"  {en:<24} {_pct(probs[cause]):>4}   {ar}")
@@ -38,7 +42,8 @@ def text_sheet(place: str, date: str, probs: dict, decisions: list[dict],
 
 
 def html_sheet(place: str, date: str, probs: dict, decisions: list[dict],
-               filled: list[str] | None = None) -> str:
+               filled: list[str] | None = None,
+               model_fingerprint: str | None = None) -> str:
     rows = ""
     for cause in ("dust", "fog", "rain"):
         en, ar = CAUSE_LABELS[cause]
@@ -69,7 +74,8 @@ table{{width:100%;border-collapse:collapse}}td{{padding:.45rem .3rem;border-bott
 footer{{color:#5b6b7c;font-size:.9rem;margin-top:2rem}}
 </style></head><body>
 <h1>ورقة فجر FajrGate</h1>
-<p>{html.escape(place)} - {html.escape(date)}</p>
+<p>{html.escape(place)} - {html.escape(date or '(date not supplied)')}</p>
+<p>{('Valid for: ' + html.escape(date)) if date else 'Valid for: date not supplied - do not reuse as a dated sheet'}{(' | Model fingerprint: ' + html.escape(model_fingerprint)) if model_fingerprint else ''}</p>
 <table>{rows}</table>
 {cards}{note}
 <footer><p>{html.escape(DISCLAIMER_AR)}</p><p dir="ltr">{html.escape(DISCLAIMER_EN)}</p></footer>
