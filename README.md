@@ -104,6 +104,26 @@ reproduce with `scripts/decision_contract_benchmark.py`.
 
 ![Decision-contract benchmark on real rows](docs/screenshots/05-decision-contract.png)
 
+**0.4.0 artifact integrity.** 0.3.0 checked only the artifact's feature
+list, and `predict_causes` accepted any model dict: heads, stumps, Platt
+calibration, medians, physics and the calibrated safety odds were
+unvalidated and there was no checksum. Measured on the real Amman dust
+example (clean p_dust 0.7786, school `remote_day`) with a declared
+26-case one-field mutation grid (legacy = labelled 0.3.0 reproduction):
+**22/26 mutations scored silently**, 5 of them harmful (p_dust drop
+>= 0.3 or a less protective school action; e.g. swapped stump
+left/right: p_dust 0.0063, action `normal`). 0.4.0 validates the whole
+artifact by field name (`ModelContractError`) and verifies an embedded
+sha256: schema refuses 22/26, the checksum catches the 4
+schema-valid-but-wrong cases -- neither layer is claimed to do the
+other's job. Clean probabilities are identical, model values unchanged
+(only the `sha256` field was added), and the dawn sheet now carries the
+model fingerprint and an explicit valid-for date (undated sheets say
+so). Numbers: [docs/artifact-integrity.json](docs/artifact-integrity.json),
+reproduce with `scripts/artifact_integrity_benchmark.py`.
+
+![Artifact-integrity benchmark on the real dust example](docs/screenshots/06-artifact-integrity.png)
+
 ## Quick start
 
 Zero runtime dependencies. Python ≥ 3.10.

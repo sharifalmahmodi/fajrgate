@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 - 2026-12-25
+- Artifact integrity: load_model/predict_causes now validate the whole
+  model artifact (heads/stumps/Platt a>0/medians/physics/mafraq
+  safety_odds>=1/provenance, no unknown keys) and verify an embedded
+  sha256 over the canonical artifact; ModelContractError names the
+  field, CLI exit 3. Model values unchanged (sha256 field added).
+- Dawn sheet (text + HTML) carries model fingerprint and explicit
+  valid-for date; undated sheets declare the date was not supplied.
+- Measured on the real Amman dust example (docs/artifact-integrity.json):
+  22/26 one-field mutations scored silently under 0.3.0, 5 harmful;
+  schema refuses 22/26 and checksum the remaining 4 schema-valid cases.
+  Clean probabilities identical; headline LOSO unchanged, not re-run.
+- 38 tests (3 new).
+
 ## 0.3.0 - 2026-12-25
 - Decision contract: MAFRAQ inputs are now validated like the forecast
   aggregates. Missing/typo'd/unknown causes, percent-scale, NaN/inf,
