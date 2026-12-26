@@ -32,14 +32,24 @@ inputs are impossible (decision contract, 0.3.0: unknown
 `--fail-on-action` name, `--safety-odds` below 1 or non-finite,
 non-object input JSON). Missing fields are still median-filled and
 reported; in `batch`, empty cells count as missing and a contract
-violation names its CSV row.
+violation names its CSV row. Input-door contract (0.5.0): unknown
+JSON keys are refused by name (`place`/`date` and `_`-prefixed metadata
+allowed), `--date` must be a real `YYYY-MM-DD` date, `--safety-odds`
+with `--no-safety` is refused instead of silently resolving to
+kappa=1, and unreadable/invalid input files are named errors, not
+tracebacks.
 
 ## `fajrgate batch`
 ```
 fajrgate batch --input days.csv --activity school --out scored.csv
 ```
 CSV columns as above plus optional `place,date`. Output adds
-`p_dust,p_fog,p_rain,action,conflict`.
+`p_dust,p_fog,p_rain,action,conflict,filled_count,filled_inputs`
+(0.5.0: median-filled inputs are reported per row, so a row scored
+mostly from medians cannot masquerade as a measured day). Unknown or
+duplicate columns, extra/short row fields, empty/header-only files
+and non-`YYYY-MM-DD` dates are refused by name/row (exit 3);
+formula-leading `place`/`date` cells are quote-prefixed in the output.
 
 ## `fajrgate model-info`
 Prints model version, training provenance, station list, physics/MAFRAQ

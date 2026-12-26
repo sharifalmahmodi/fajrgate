@@ -1,0 +1,150 @@
+{
+  "benchmark": "input-door contract (0.5.0)",
+  "example": "examples/amman-dust-day.json (real ERA5 aggregates, METAR dust day; clean p_dust 0.7786, school remote_day)",
+  "legacy_0_4_0_measured_live_before_fix": {
+    "batch_typo_header_rhmx": {
+      "exit": 0,
+      "p_fog": 0.0258,
+      "filled_reported": false
+    },
+    "batch_place_date_only": {
+      "exit": 0,
+      "p_dust": 0.0198,
+      "action": "normal",
+      "filled_reported": false
+    },
+    "batch_duplicate_header": {
+      "exit": 0,
+      "kept": "last column"
+    },
+    "batch_extra_row_field": {
+      "exit": 0
+    },
+    "batch_short_row": {
+      "exit": 0
+    },
+    "batch_formula_place": {
+      "exit": 0,
+      "echoed_verbatim": true
+    },
+    "batch_header_only": {
+      "exit": 0
+    },
+    "batch_empty_file": {
+      "exit": 0
+    },
+    "assess_typo_key_rhmx": {
+      "exit": 0,
+      "unknown_named": false
+    },
+    "assess_garbage_date": {
+      "exit": 0
+    },
+    "assess_safety_conflict": {
+      "exit": 0,
+      "kappa_used": 1.0
+    },
+    "assess_missing_file": {
+      "exit": 1,
+      "traceback": true
+    },
+    "assess_invalid_json": {
+      "exit": 1,
+      "traceback": true
+    }
+  },
+  "fixed_0_5_0_verified_by_this_script": {
+    "batch_clean": {
+      "exit": 0,
+      "stderr": "",
+      "stdout_first_data_row": "Amman,2025-04-30,0.7786,0.0223,0.0607,remote_day,False,0,"
+    },
+    "batch_typo_header_rhmx": {
+      "exit": 3,
+      "stderr": "batch CSV has unknown column(s) ['rhmx'] (typo? expected forecast aggregates or place/date)",
+      "stdout_first_data_row": null
+    },
+    "batch_place_date_only": {
+      "exit": 0,
+      "stderr": "",
+      "stdout_first_data_row": "Amman,2025-04-30,0.0198,0.0229,0.0033,normal,False,40,lat;lon;elev;doy_sin;doy_cos;tmax;tmin;trange;rhmax;rhmin;spread_min;spread_mean;precip;pressure;pressure_change;wind_max;wind_mean;gust_max;gust_dir_sin;gust_dir_cos;cloud_mean;cloud_min;vpd_max;et0;precip_3d;precip_7d;precip_14d;precip_30d;et0_14d;days_since_rain;dryness_memory;sector_dryness_memory;prev_wind_max;prev_gust_max;prev_rhmax;prev_spread_min;prev_precip;prev_dust;prev_fog;prev_rain"
+    },
+    "batch_duplicate_header": {
+      "exit": 3,
+      "stderr": "batch CSV has duplicate column(s) ['rhmax'] (the last one would silently win)",
+      "stdout_first_data_row": null
+    },
+    "batch_extra_row_field": {
+      "exit": 3,
+      "stderr": "row 2: 1 extra field(s) beyond the 3-column header",
+      "stdout_first_data_row": null
+    },
+    "batch_short_row": {
+      "exit": 3,
+      "stderr": "row 2: missing field(s) for ['rhmin'] (short row; use empty cells for missing values)",
+      "stdout_first_data_row": null
+    },
+    "batch_formula_place": {
+      "exit": 0,
+      "stderr": "",
+      "stdout_first_data_row": "'=2+5+cmd|' /C calc'!A0,2025-04-30,0.0198,0.0198,0.0033,normal,False,39,lat;lon;elev;doy_sin;doy_cos;tmax;tmin;trange;rhmin;spread_min;spread_mean;precip;pressure;pressure_change;wind_max;wind_mean;gust_max;gust_dir_sin;gust_dir_cos;cloud_mean;cloud_min;vpd_max;et0;precip_3d;precip_7d;precip_14d;precip_30d;et0_14d;days_since_rain;dryness_memory;sector_dryness_memory;prev_wind_max;prev_gust_max;prev_rhmax;prev_spread_min;prev_precip;prev_dust;prev_fog;prev_rain"
+    },
+    "batch_header_only": {
+      "exit": 3,
+      "stderr": "batch CSV has a header but no data rows",
+      "stdout_first_data_row": null
+    },
+    "batch_empty_file": {
+      "exit": 3,
+      "stderr": "batch CSV has no header row",
+      "stdout_first_data_row": null
+    },
+    "assess_typo_key_rhmx": {
+      "exit": 3,
+      "stderr": "impossible forecast aggregates: unknown field 'rhmx' (typo? expected forecast aggregates, place/date, or _-prefixed metadata)"
+    },
+    "assess_garbage_date": {
+      "exit": 3,
+      "stderr": "--date 'next-tuesday' is not a real YYYY-MM-DD date"
+    },
+    "assess_safety_conflict": {
+      "exit": 3,
+      "stderr": "--safety-odds and --no-safety conflict; pass only one"
+    },
+    "assess_missing_file": {
+      "exit": 3,
+      "stderr": "cannot read input '/tmp/tmpj4ursa19/nope.json': No such file or directory"
+    },
+    "assess_invalid_json": {
+      "exit": 3,
+      "stderr": "input '/tmp/tmpj4ursa19/bad.json' is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+    },
+    "assess_clean": {
+      "exit": 0,
+      "stderr": "",
+      "probabilities": {
+        "dust": 0.7786,
+        "fog": 0.0223,
+        "rain": 0.0607
+      }
+    }
+  },
+  "refused_by_name_exit_3": [
+    "assess_garbage_date",
+    "assess_invalid_json",
+    "assess_missing_file",
+    "assess_safety_conflict",
+    "assess_typo_key_rhmx",
+    "batch_duplicate_header",
+    "batch_empty_file",
+    "batch_extra_row_field",
+    "batch_header_only",
+    "batch_short_row",
+    "batch_typo_header_rhmx"
+  ],
+  "declared_residuals": [
+    "A place/date-only batch row still scores from medians by design (missing-fill path), but the output now carries filled_count=40 and the full filled_inputs list, so it can no longer masquerade as a measured day.",
+    "Underscore-prefixed metadata keys/columns and place/date are allowed and ignored by scoring.",
+    "Headline LOSO metrics unchanged, not re-run; model artifact unchanged."
+  ]
+}
