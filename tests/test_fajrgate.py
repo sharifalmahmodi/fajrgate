@@ -4,7 +4,8 @@ import os
 
 import pytest
 
-from fajrgate.features import (FEATURES, adapted_threshold_ms, derive,
+from fajrgate.features import (FEATURES, InputContractError,
+                               adapted_threshold_ms, derive,
                                emission_flux, fog_saturation_index,
                                sector_dryness_memory)
 from fajrgate.model import load_model, model_fingerprint, predict_causes
@@ -350,3 +351,67 @@ def test_sheet_carries_fingerprint_and_validity():
     page = html_sheet("Amman", "2025-04-30", probs, decisions,
                       model_fingerprint="abc123")
     assert "Valid for: 2025-04-30" in page and "abc123" in page
+
+
+# ---- input-door contract (0.5.0) --------------------------------------------
+def test_unknown_field_refused_metadata_allowed():
+    with pytest.raises(InputContractError, match="rhmx"):
+        predict_causes({"rhmx": 71})
+    probs, filled = predict_causes(
+        {"rhmax": 71, "_note": "meta", "place": "Amman",
+         "date": "2025-04-30"})
+    assert "rhmax" not in filled
+
+
+def test_batch_door_contract(tmp_path, capsys):
+    from fajrgate.cli import main
+    typo = tmp_path / "typo.csv"
+    typo.write_text("place,date,rhmx\nAmman,2025-04-30,71\n",
+                    encoding="utf-8")
+    assert main(["batch", "--input", str(typo)]) == 3
+    dup = tmp_path / "dup.csv"
+    dup.write_text("place,date,rhmax,rhmax\nAmman,2025-04-30,71,5\n",
+                   encoding="utf-8")
+    assert main(["batch", "--input", str(dup)]) == 3
+    extra = tmp_path / "extra.csv"
+    extra.write_text("place,date,rhmax\nAmman,2025-04-30,71,X\n",
+                     encoding="utf-8")
+    assert main(["batch", "--input", str(extra)]) == 3
+    short = tmp_path / "short.csv"
+    short.write_text("place,date,rhmax,rhmin\nAmman,2025-04-30,71\n",
+                     encoding="utf-8")
+    assert main(["batch", "--input", str(short)]) == 3
+    empty = tmp_path / "empty.csv"
+    empty.write_text("", encoding="utf-8")
+    assert main(["batch", "--input", str(empty)]) == 3
+    header_only = tmp_path / "header.csv"
+    header_only.write_text("place,date,rhmax\n", encoding="utf-8")
+    assert main(["batch", "--input", str(header_only)]) == 3
+    assert main(["batch", "--input", str(tmp_path / "nope.csv")]) == 3
+    capsys.readouterr()
+
+
+def test_batch_reports_filled_and_neutralises_formula(tmp_path, capsys):
+    from fajrgate.cli import main
+    only = tmp_path / "only.csv"
+    only.write_text("place,date\n=2+5,2025-04-30\n", encoding="utf-8")
+    assert main(["batch", "--input", str(only)]) == 0
+    out = capsys.readouterr().out
+    assert "filled_count,filled_inputs" in out
+    assert "'=2+5" in out and ",40," in out
+
+
+def test_assess_door_contract(tmp_path):
+    from fajrgate.cli import main
+    example = os.path.join(EXAMPLES, "amman-dust-day.json")
+    assert main(["assess", "--input", example,
+                 "--date", "next-tuesday"]) == 3
+    assert main(["assess", "--input", example, "--date", "2025-02-30"]) == 3
+    assert main(["assess", "--input", example, "--safety-odds", "5",
+                 "--no-safety"]) == 3
+    assert main(["assess", "--input", str(tmp_path / "nope.json")]) == 3
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json", encoding="utf-8")
+    assert main(["assess", "--input", str(bad)]) == 3
+    assert main(["assess", "--input", example, "--place", "Amman",
+                 "--date", "2025-04-30"]) == 0
