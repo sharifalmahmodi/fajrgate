@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.5.0 - 2026-12-26
+- Input-door contract: unknown JSON keys / CSV columns are refused by
+  name (`place`/`date` and `_`-prefixed metadata allowed), so a typo'd
+  `rhmx` can no longer silently median-fill `rhmax`. Batch additionally
+  refuses duplicate headers, extra/short row fields, empty/header-only
+  files and non-YYYY-MM-DD dates (row named), reports
+  `filled_count`/`filled_inputs` per row, and neutralises
+  spreadsheet-formula place/date cells. Assess refuses a non-date
+  `--date`, empty `--place`, and conflicting `--safety-odds` +
+  `--no-safety`; unreadable/invalid input files are named errors
+  (exit 3), not tracebacks.
+- Measured live on unmodified 0.4.0 with the real Amman dust example
+  (docs/input-door.json): a place/date-only batch CSV scored
+  p_dust 0.0198 / `normal` from medians with no fill reported (clean:
+  0.7786 / `remote_day`); typo header, duplicate header, extra/short
+  rows, formula place, empty files, garbage date and the safety-flag
+  conflict were all silently accepted. 0.5.0 refuses 11/11 door cases
+  by name; clean probabilities/decisions identical (batch gains the
+  two filled columns). Declared residual: a place/date-only row still
+  scores from medians by design, now labelled filled_count=40.
+  Headline LOSO metrics unchanged, not re-run; model artifact unchanged.
+- 42 tests (4 new).
+
 ## 0.4.0 - 2026-12-25
 - Artifact integrity: load_model/predict_causes now validate the whole
   model artifact (heads/stumps/Platt a>0/medians/physics/mafraq

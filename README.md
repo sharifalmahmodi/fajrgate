@@ -124,6 +124,27 @@ reproduce with `scripts/artifact_integrity_benchmark.py`.
 
 ![Artifact-integrity benchmark on the real dust example](docs/screenshots/06-artifact-integrity.png)
 
+**0.5.0 input-door contract.** Values, decisions and the artifact were
+contracted; the doors were not. A typo'd JSON key or CSV column silently
+became a median fill, and batch output never reported filled inputs —
+measured live on unmodified 0.4.0, a place/date-only batch CSV scored
+p_dust 0.0198 / `normal` from medians with no warning (clean Amman dust
+example: 0.7786 / `remote_day`), duplicate headers kept the last column,
+extra/short row fields and empty files exited 0, echoed place cells
+passed spreadsheet formulas verbatim, `--date next-tuesday` printed as
+the sheet's valid-for date, and `--safety-odds 5 --no-safety` silently
+resolved to kappa=1. 0.5.0 refuses unknown keys/columns by name
+(`place`/`date` and `_`-prefixed metadata allowed), duplicate headers,
+extra/short rows, empty batch files and non-date dates (exit 3);
+batch now reports `filled_count`/`filled_inputs` per row and
+neutralises formula-leading cells. Clean probabilities and decisions
+are identical. Declared residual: a place/date-only row still scores
+from medians by design, now labelled `filled_count=40`. Numbers:
+[docs/input-door.json](docs/input-door.json), reproduce with
+`scripts/input_door_benchmark.py`.
+
+![Input-door benchmark on the real dust example](docs/screenshots/07-input-door.png)
+
 ## Quick start
 
 Zero runtime dependencies. Python ≥ 3.10.
