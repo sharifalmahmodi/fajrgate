@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import json
 import sys
 
-from .features import CAUSES, InputContractError
+from .features import CAUSES, FEATURES, InputContractError
 from .model import ModelContractError, load_model, model_fingerprint, predict_causes
 from .report import html_sheet, text_sheet
 from .triage import ACTION_LABELS, COSTS, DecisionContractError, mafraq_decide
@@ -20,6 +21,32 @@ def _assess_row(row: dict, activities: list[str], model: dict,
     decisions = [mafraq_decide(probs, a, safety_odds=kappa) for a in activities]
     return {"probabilities": {c: round(probs[c], 4) for c in CAUSES},
             "decisions": decisions, "filled_inputs": filled}
+
+
+def _fail(message: str) -> int:
+    print(f"fajrgate: {message}", file=sys.stderr)
+    return 3
+
+
+def _valid_date(value: str) -> bool:
+    """A real calendar date in exact YYYY-MM-DD form (0.5.0 door contract:
+    ``--date next-tuesday`` used to print on the dawn sheet as its
+    valid-for date)."""
+    try:
+        parsed = datetime.date.fromisoformat(value)
+    except ValueError:
+        return False
+    return parsed.isoformat() == value
+
+
+def _csv_safe(value: str) -> str:
+    """Neutralise spreadsheet formula injection in echoed place/date cells:
+    a leading =, +, -, @ (or tab/CR before them) is prefixed with a quote
+    so the scored CSV cannot execute as a formula when opened (0.5.0;
+    0.4.0 passed ``=2+5+cmd|...`` through verbatim)."""
+    if value and value.lstrip("\t\r")[:1] in ("=", "+", "-", "@"):
+        return "'" + value
+    return value
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -64,29 +91,44 @@ def main(argv: list[str] | None = None) -> int:
         if args.fail_on_action and args.fail_on_action not in ACTION_LABELS:
             # A typo'd gate name would never match a decision and the CI
             # gate would silently pass forever (0.3.0 decision contract).
-            print(f"fajrgate: unknown --fail-on-action {args.fail_on_action!r} "
-                  f"(known: {sorted(ACTION_LABELS)})", file=sys.stderr)
-            return 3
-        with open(args.input, encoding="utf-8") as fh:
-            row = json.load(fh)
+            return _fail(f"unknown --fail-on-action {args.fail_on_action!r} "
+                         f"(known: {sorted(ACTION_LABELS)})")
+        if args.no_safety and args.safety_odds is not None:
+            # 0.4.0 silently resolved this to kappa=1, discarding the
+            # explicitly requested safety odds (0.5.0 door contract).
+            return _fail("--safety-odds and --no-safety conflict; "
+                         "pass only one")
+        if args.date and not _valid_date(args.date):
+            return _fail(f"--date {args.date!r} is not a real YYYY-MM-DD date")
+        if not args.place.strip():
+            return _fail("--place must not be empty")
+        try:
+            with open(args.input, encoding="utf-8") as fh:
+                row = json.load(fh)
+        except OSError as exc:
+            return _fail(f"cannot read input {args.input!r}: {exc.strerror or exc}")
+        except json.JSONDecodeError as exc:
+            return _fail(f"input {args.input!r} is not valid JSON: {exc}")
         if not isinstance(row, dict):
-            print(f"fajrgate: input JSON must be an object of forecast "
-                  f"aggregates, got {type(row).__name__}", file=sys.stderr)
-            return 3
+            return _fail(f"input JSON must be an object of forecast "
+                         f"aggregates, got {type(row).__name__}")
         activities = args.activity or sorted(COSTS)
         kappa = 1.0 if args.no_safety else args.safety_odds
         try:
             result = _assess_row(row, activities, model, safety_odds=kappa)
         except (InputContractError, DecisionContractError, ModelContractError) as exc:
-            print(f"fajrgate: {exc}", file=sys.stderr)
-            return 3
+            return _fail(str(exc))
         result.update({"place": args.place, "date": args.date,
                        "model_fingerprint": model_fingerprint(model)})
         if args.html:
-            with open(args.html, "w", encoding="utf-8") as fh:
-                fh.write(html_sheet(args.place, args.date, result["probabilities"],
-                                    result["decisions"], result["filled_inputs"],
-                                    model_fingerprint=model_fingerprint(model)))
+            try:
+                with open(args.html, "w", encoding="utf-8") as fh:
+                    fh.write(html_sheet(args.place, args.date, result["probabilities"],
+                                        result["decisions"], result["filled_inputs"],
+                                        model_fingerprint=model_fingerprint(model)))
+            except OSError as exc:
+                return _fail(f"cannot write --html {args.html!r}: "
+                             f"{exc.strerror or exc}")
         if args.json:
             print(json.dumps(result, indent=2, ensure_ascii=False))
         else:
@@ -99,12 +141,55 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "batch":
-        with open(args.input, newline="", encoding="utf-8") as fh:
-            rows = list(csv.DictReader(fh))
+        try:
+            with open(args.input, newline="", encoding="utf-8") as fh:
+                reader = csv.DictReader(fh)
+                header = reader.fieldnames
+                rows = list(reader)
+        except OSError as exc:
+            return _fail(f"cannot read input {args.input!r}: {exc.strerror or exc}")
+        except (csv.Error, UnicodeDecodeError) as exc:
+            return _fail(f"input {args.input!r} is not readable CSV: {exc}")
+        # 0.5.0 input-door contract: 0.4.0 trusted the CSV shape -- a
+        # typo'd or absent feature column silently became median fills
+        # (batch never reported them), duplicate headers silently kept
+        # the last column, extra/short row fields were ignored, and an
+        # empty/header-only file exited 0 with a header-only output.
+        if not header or all(not (h or "").strip() for h in header):
+            return _fail("batch CSV has no header row")
+        header = [h.strip() if isinstance(h, str) else h for h in header]
+        duplicates = sorted({h for h in header if header.count(h) > 1})
+        if duplicates:
+            return _fail(f"batch CSV has duplicate column(s) {duplicates} "
+                         f"(the last one would silently win)")
+        unknown = [h for h in header
+                   if h not in FEATURES and h not in ("place", "date")
+                   and not (isinstance(h, str) and h.startswith("_"))]
+        if unknown:
+            return _fail(f"batch CSV has unknown column(s) {unknown} "
+                         f"(typo? expected forecast aggregates or place/date)")
+        if not rows:
+            return _fail("batch CSV has a header but no data rows")
         out_rows = []
-        for row in rows:
+        for index, raw in enumerate(rows):
+            line = index + 2  # CSV line number, header is line 1
+            row = {(k.strip() if isinstance(k, str) else k): v
+                   for k, v in raw.items()}
+            if None in row:
+                return _fail(f"row {line}: {len(row[None])} extra field(s) "
+                             f"beyond the {len(header)}-column header")
+            short = [k for k, v in row.items() if v is None]
+            if short:
+                return _fail(f"row {line}: missing field(s) for {short} "
+                             f"(short row; use empty cells for missing values)")
+            date = (row.get("date") or "").strip()
+            if date and not _valid_date(date):
+                return _fail(f"row {line}: date {date!r} is not a real "
+                             f"YYYY-MM-DD date")
             clean = {}
             for k, v in row.items():
+                if k in ("place", "date") or k.startswith("_"):
+                    continue
                 if v is None or (isinstance(v, str) and not v.strip()):
                     clean[k] = None  # empty cell = missing, median-filled
                     continue
@@ -115,20 +200,30 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 result = _assess_row(clean, [args.activity], model)
             except (InputContractError, DecisionContractError, ModelContractError) as exc:
-                print(f"fajrgate: row {len(out_rows) + 2}: {exc}",
-                      file=sys.stderr)
-                return 3
+                return _fail(f"row {line}: {exc}")
             d = result["decisions"][0]
-            out_rows.append({"place": row.get("place", ""), "date": row.get("date", ""),
+            filled = result["filled_inputs"]
+            out_rows.append({"place": _csv_safe(row.get("place", "") or ""),
+                             "date": _csv_safe(date),
                              **{f"p_{c}": result["probabilities"][c] for c in CAUSES},
-                             "action": d["action"], "conflict": d["conflict"]})
-        fh = open(args.out, "w", newline="", encoding="utf-8") if args.out else sys.stdout
-        writer = csv.DictWriter(fh, fieldnames=list(out_rows[0].keys()) if out_rows else
-                                ["place", "date", "p_dust", "p_fog", "p_rain", "action", "conflict"])
-        writer.writeheader()
-        writer.writerows(out_rows)
-        if args.out:
-            fh.close()
+                             "action": d["action"], "conflict": d["conflict"],
+                             "filled_count": len(filled),
+                             "filled_inputs": ";".join(filled)})
+        fieldnames = ["place", "date", "p_dust", "p_fog", "p_rain",
+                      "action", "conflict", "filled_count", "filled_inputs"]
+        try:
+            fh = open(args.out, "w", newline="", encoding="utf-8") \
+                if args.out else sys.stdout
+            try:
+                writer = csv.DictWriter(fh, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(out_rows)
+            finally:
+                if args.out:
+                    fh.close()
+        except OSError as exc:
+            return _fail(f"cannot write --out {args.out!r}: "
+                         f"{exc.strerror or exc}")
         return 0
     return 1
 

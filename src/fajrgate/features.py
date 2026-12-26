@@ -147,9 +147,21 @@ def validate_row(row: dict) -> list[str]:
     Only present, finite, numeric fields are judged; missing/NaN fields
     are the median-fill path's business.  Non-numeric values are
     violations (they used to crash deep inside float()).
+
+    Unknown keys are violations too (0.5.0 input-door contract): a typo'd
+    ``rhmx`` used to be ignored while ``rhmax`` was silently median-filled,
+    and in ``batch`` the fill was not even reported.  ``place``/``date``
+    metadata and underscore-prefixed notes (``_note`` in examples/) are
+    allowed and ignored by scoring.
     """
     vals: dict[str, float] = {}
     problems: list[str] = []
+    for key in row:
+        if key not in FEATURES and key not in ("place", "date") \
+                and not (isinstance(key, str) and key.startswith("_")):
+            problems.append(
+                f"unknown field {key!r} (typo? expected forecast "
+                f"aggregates, place/date, or _-prefixed metadata)")
     for name in FEATURES:
         v = row.get(name)
         if v is None:
